@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Your meal &mdash; Nutrition Coach{% endblock %}
+
+{% block content %}
+<section class="hero hero--compact">
+  <p class="eyebrow">Logged for {{ record.user_name }}</p>
+  <h1>Here's your meal recap</h1>
+</section>
+
+<div class="grid">
+  <section class="card">
+    <span class="tag tag--{{ calorie_result.source }}">
+      {{ "Live web search" if calorie_result.source == "web_search" else "Fallback estimate" }}
+    </span>
+    <h2>Your meal</h2>
+    <p class="meal-text">&ldquo;{{ record.meal_text }}&rdquo;</p>
+    <p class="calorie-number">{{ calorie_result.calories }} <span>kcal (estimated)</span></p>
+    {% if calorie_result.notes %}
+    <p class="muted">{{ calorie_result.notes }}</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <span class="tag tag--logged">Logged</span>
+    <h2>Saved to your history</h2>
+    <dl class="kv">
+      <div><dt>Entry ID</dt><dd>{{ record.id }}</dd></div>
+      <div><dt>Timestamp (UTC)</dt><dd>{{ record.timestamp }}</dd></div>
+      <div><dt>Preference</dt><dd>{{ record.preference }}</dd></div>
+      <div><dt>Goal</dt><dd>{{ record.goal }}</dd></div>
+    </dl>
+    <a class="link" href="{{ url_for('history') }}">View full history &rarr;</a>
+  </section>
+</div>
+
+<section class="card suggestion-card">
+  <span class="tag tag--{{ 'agent' if suggestion_result.source == 'agent' else 'fallback' }}">
+    {{ "Live suggestion agent" if suggestion_result.source == "agent" else "Fallback suggestion" }}
+  </span>
+  <h2>Suggested next meal: {{ suggestion_result.meal_name }}</h2>
+
+  <div class="suggestion-card__body">
+    <img class="suggestion-card__image"
+         src="{{ url_for('static', filename=image_result.image_path) }}"
+         alt="{{ suggestion_result.meal_name }}">
+    <div class="suggestion-card__text">
+      <p>{{ suggestion_result.description }}</p>
+      {% if suggestion_result.recipe %}
+      <h3>How to make it</h3>
+      <ol class="recipe-list">
+        {% for step in suggestion_result.recipe %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+      <span class="tag tag--{{ image_result.source }}">
+        {{ "Live image generation" if image_result.source == "image_generation" else "Placeholder image" }}
+      </span>
+    </div>
+  </div>
+</section>
+
+<section class="card tools-card">
+  <h2>Tools used for this request</h2>
+  <table class="tools-table">
+    <thead>
+      <tr><th>Step</th><th>Tool</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for item in tools_used %}
+      <tr>
+        <td>{{ item.step }}</td>
+        <td>{{ item.tool }}</td>
+        <td><span class="tag tag--status-{{ item.status|lower }}">{{ item.status }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<div class="actions">
+  <a class="button" href="{{ url_for('index') }}">Log another meal</a>
+  <a class="button button--ghost" href="{{ url_for('history') }}">View history</a>
+</div>
+{% endblock %}

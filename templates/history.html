@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}History &mdash; Nutrition Coach{% endblock %}
+
+{% block content %}
+<section class="hero hero--compact">
+  <p class="eyebrow">Your log</p>
+  <h1>Meal history</h1>
+</section>
+
+<section class="stats-row">
+  <div class="stat-card">
+    <span class="stat-card__value">{{ stats.total_meals }}</span>
+    <span class="stat-card__label">Meals logged</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__value">{{ stats.total_calories }}</span>
+    <span class="stat-card__label">Total kcal</span>
+  </div>
+  <div class="stat-card">
+    <span class="stat-card__value">{{ stats.average_calories }}</span>
+    <span class="stat-card__label">Average kcal / meal</span>
+  </div>
+</section>
+
+{% if not records %}
+<section class="card">
+  <p>No meals logged yet. <a class="link" href="{{ url_for('index') }}">Log your first meal &rarr;</a></p>
+</section>
+{% else %}
+<section class="log-list">
+  {% for r in records %}
+  <article class="card log-entry">
+    <div class="log-entry__head">
+      <span class="tag tag--{{ r.calorie_source }}">
+        {{ "Web search" if r.calorie_source == "web_search" else "Fallback" }}
+      </span>
+      <span class="muted">{{ r.timestamp }}</span>
+    </div>
+    <p class="meal-text">&ldquo;{{ r.meal_text }}&rdquo;</p>
+    <p class="calorie-number calorie-number--small">{{ r.calories }} <span>kcal</span></p>
+    <p class="muted">{{ r.user_name }} &middot; {{ r.preference }} &middot; {{ r.goal }}</p>
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+<div class="actions">
+  <a class="button" href="{{ url_for('index') }}">Log another meal</a>
+</div>
+{% endblock %}

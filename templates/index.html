@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Log a meal &mdash; Nutrition Coach{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Meal &middot; Calories &middot; What's next</p>
+  <h1>What did you just eat?</h1>
+  <p class="hero__sub">
+    Describe your meal in plain language. We'll estimate the calories, log it
+    with a timestamp, and suggest a healthy meal to balance out your day &mdash;
+    with a picture of it.
+  </p>
+
+  {% if not mistral_enabled %}
+  <div class="notice">
+    <strong>Running in fallback mode.</strong> No <code>MISTRAL_API_KEY</code> was found,
+    so calorie estimates, suggestions, and images will come from the local
+    fallback logic instead of live Mistral agents. The app works the same way either way &mdash;
+    see the README to add a key.
+  </div>
+  {% endif %}
+</section>
+
+<section class="card form-card">
+  <form action="{{ url_for('log_meal_route') }}" method="post">
+    <div class="field">
+      <label for="meal_text">What did you eat?</label>
+      <textarea id="meal_text" name="meal_text" rows="3" required
+        placeholder="e.g. Grilled chicken breast with a side salad and olive oil dressing"></textarea>
+    </div>
+
+    <div class="field-row">
+      <div class="field">
+        <label for="user_name">Your name <span class="optional">(optional)</span></label>
+        <input type="text" id="user_name" name="user_name" placeholder="Guest">
+      </div>
+
+      <div class="field">
+        <label for="preference">Dietary preference</label>
+        <select id="preference" name="preference">
+          {% for pref in preferences %}
+          <option value="{{ pref }}">{{ pref }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="goal">Goal</label>
+        <select id="goal" name="goal">
+          {% for g in goals %}
+          <option value="{{ g }}">{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <button type="submit" class="button">Log meal &amp; get a suggestion</button>
+  </form>
+</section>
+{% endblock %}
